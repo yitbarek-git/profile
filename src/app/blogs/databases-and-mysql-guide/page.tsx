@@ -6,7 +6,6 @@ import { BlogByline, WrittenBy } from "@/components/blog-author";
 import { SITE_URL } from "@/data/site";
 import ArticleTools, { LessonNavigation } from "@/components/learning/article-tools";
 import KnowledgeCheck from "@/components/learning/knowledge-check";
-import LearningOverview from "@/components/learning/learning-overview";
 import SqlPlayground from "@/components/learning/sql-playground";
 
 const articleUrl =
@@ -53,7 +52,6 @@ export default function DatabasesAndMySQLGuidePage() {
             />
           </header>
 
-          <LearningOverview />
           <ArticleTools slug="databases-and-mysql-guide" />
 
           <div className="space-y-10 text-base leading-8 text-foreground/85">
@@ -289,7 +287,7 @@ export default function DatabasesAndMySQLGuidePage() {
               </ul>
             </section>
 
-            <section>
+            <section data-learning-end="">
               <h2 className="mb-4 text-2xl font-semibold">10. Conclusion</h2>
               <p>
                 A database stores information so applications can organize and

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { completeLearningExercise } from "./article-tools";
 
 const BOOKS = [
   { id: 1, title: "The Little Prince", author: "Antoine de Saint-Exupéry", published_year: 1943, available: true },
@@ -64,6 +65,7 @@ export default function SqlPlayground() {
     try {
       setResult(executeSampleQuery(query));
       setError("");
+      completeLearningExercise("databases-and-mysql-guide");
     } catch (caught) {
       setResult(null);
       setError(caught instanceof Error ? caught.message : "That query is outside the sample runner's supported SQL.");

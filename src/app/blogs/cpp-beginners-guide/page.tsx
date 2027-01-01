@@ -5,7 +5,6 @@ import Section from "@/components/section";
 import { BlogByline, WrittenBy } from "@/components/blog-author";
 import { SITE_URL } from "@/data/site";
 import ArticleTools, { LessonNavigation } from "@/components/learning/article-tools";
-import LearningOverview from "@/components/learning/learning-overview";
 
 const articleUrl =
   SITE_URL.replace(/\/$/, "") + "/blogs/cpp-beginners-guide/";
@@ -67,7 +66,6 @@ export default function CppBeginnersGuidePage() {
             />
           </header>
 
-          <LearningOverview />
           <ArticleTools slug="cpp-beginners-guide" />
 
           <div className="space-y-10 text-base leading-8 text-foreground/85">
@@ -235,7 +233,7 @@ export default function CppBeginnersGuidePage() {
               </p>
             </section>
 
-            <section>
+            <section data-learning-end="">
               <h2 className="mb-4 text-2xl font-semibold">9. Conclusion</h2>
               <p>
                 C++ offers a path from basic programming concepts to software

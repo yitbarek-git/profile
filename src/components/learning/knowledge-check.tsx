@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { readLearningRecords, writeLearningRecord } from "./article-tools";
+import { writeLearningRecord } from "./article-tools";
 
 type Question = {
   prompt: string;
@@ -31,17 +31,18 @@ export default function KnowledgeCheck({
     const next = { ...answers, [questionIndex]: optionIndex };
     setAnswers(next);
     const nextScore = Object.entries(next).reduce((total, [index, answer]) => total + (questions[Number(index)].answer === answer ? 1 : 0), 0);
-    try {
-      const existing = readLearningRecords()[slug];
-      writeLearningRecord(slug, { progress: existing?.progress ?? 0, completed: existing?.completed ?? false, score: nextScore });
-    } catch {
-      // Quiz feedback is independent of storage availability.
-    }
+    const isComplete = Object.keys(next).length === questions.length;
+    writeLearningRecord(slug, {
+      score: nextScore,
+      quizPassed:
+        isComplete && nextScore >= Math.ceil(questions.length * 0.7),
+    });
   }
 
   function retry() {
     setAnswers({});
     setShowAnswers(false);
+    writeLearningRecord(slug, { quizPassed: false, score: 0 });
   }
 
   return (
@@ -90,6 +91,13 @@ export default function KnowledgeCheck({
         <button type="button" onClick={() => setShowAnswers((value) => !value)} className="min-h-11 rounded-lg border border-foreground/15 px-3 py-2 text-sm hover:border-primary/40">{showAnswers ? "Hide answers" : "Reveal answers"}</button>
         {answered > 0 && <button type="button" onClick={retry} className="min-h-11 rounded-lg border border-foreground/15 px-3 py-2 text-sm hover:border-primary/40">Try again</button>}
       </div>
+      {answered === questions.length && (
+        <p className="mt-3 text-sm font-medium" role="status">
+          {score >= Math.ceil(questions.length * 0.7)
+            ? `Knowledge check passed (${score}/${questions.length}).`
+            : `Not passed yet (${score}/${questions.length}); review the explanations and try again.`}
+        </p>
+      )}
     </section>
   );
 }

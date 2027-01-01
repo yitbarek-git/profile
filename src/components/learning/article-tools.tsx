@@ -6,13 +6,40 @@ import Link from "next/link";
 export const LEARNING_STORAGE_KEY = "portfolio-learning-progress-v1";
 export const LEARNING_PROGRESS_EVENT = "portfolio-learning-progress-change";
 
+export const LEARNING_LESSONS = [
+  { slug: "html-history-and-modern-use", title: "HTML", href: "/blogs/html-history-and-modern-use/", quizRequired: true, exerciseRequired: true },
+  { slug: "css-history-and-modern-use", title: "CSS", href: "/blogs/css-history-and-modern-use/", quizRequired: false, exerciseRequired: false },
+  { slug: "javascript-history-and-modern-use", title: "JavaScript", href: "/blogs/javascript-history-and-modern-use/", quizRequired: false, exerciseRequired: false },
+  { slug: "python-beginners-guide", title: "Python", href: "/blogs/python-beginners-guide/", quizRequired: true, exerciseRequired: false },
+  { slug: "cpp-beginners-guide", title: "C++", href: "/blogs/cpp-beginners-guide/", quizRequired: false, exerciseRequired: false },
+  { slug: "git-and-github-guide", title: "Git and GitHub", href: "/blogs/git-and-github-guide/", quizRequired: true, exerciseRequired: false },
+  { slug: "databases-and-mysql-guide", title: "Databases and MySQL", href: "/blogs/databases-and-mysql-guide/", quizRequired: true, exerciseRequired: true },
+] as const;
+
 export type LearningRecord = {
   progress: number;
   completed: boolean;
   score?: number;
+  readToEnd?: boolean;
+  quizPassed?: boolean;
+  exerciseCompleted?: boolean;
+  completionVerified?: boolean;
 };
 
 let volatileLearningRecords: Record<string, LearningRecord> = {};
+
+export function canCompleteLesson(
+  slug: string,
+  record: LearningRecord | undefined,
+) {
+  const lesson = LEARNING_LESSONS.find((item) => item.slug === slug);
+  return Boolean(
+    lesson &&
+      record?.readToEnd &&
+      (!lesson.quizRequired || record.quizPassed) &&
+      (!lesson.exerciseRequired || record.exerciseCompleted),
+  );
+}
 
 function isLearningRecord(value: unknown): value is LearningRecord {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -24,8 +51,23 @@ function isLearningRecord(value: unknown): value is LearningRecord {
     record.progress <= 100 &&
     typeof record.completed === "boolean" &&
     (record.score === undefined ||
-      (typeof record.score === "number" && Number.isFinite(record.score)))
+      (typeof record.score === "number" && Number.isFinite(record.score))) &&
+    (record.readToEnd === undefined || typeof record.readToEnd === "boolean") &&
+    (record.quizPassed === undefined || typeof record.quizPassed === "boolean") &&
+    (record.exerciseCompleted === undefined ||
+      typeof record.exerciseCompleted === "boolean") &&
+    (record.completionVerified === undefined ||
+      typeof record.completionVerified === "boolean")
   );
+}
+
+function normalizeLearningRecord(value: LearningRecord): LearningRecord {
+  const verified = value.completed && value.completionVerified === true;
+  return {
+    ...value,
+    completed: verified,
+    ...(verified ? { completionVerified: true } : { completionVerified: false }),
+  };
 }
 
 export function readLearningRecords(): Record<string, LearningRecord> {
@@ -41,24 +83,46 @@ export function readLearningRecords(): Record<string, LearningRecord> {
 
     const entries: [string, LearningRecord][] = [];
     for (const [slug, value] of Object.entries(parsed)) {
-      if (isLearningRecord(value)) entries.push([slug, value]);
+      if (isLearningRecord(value)) {
+        entries.push([slug, normalizeLearningRecord(value)]);
+      }
     }
-    return { ...volatileLearningRecords, ...Object.fromEntries(entries) };
+    return {
+      ...volatileLearningRecords,
+      ...Object.fromEntries(entries),
+    };
   } catch {
     return { ...volatileLearningRecords };
   }
 }
 
-export function writeLearningRecord(slug: string, record: LearningRecord) {
+export function writeLearningRecord(
+  slug: string,
+  updates: Partial<LearningRecord>,
+) {
+  const records = readLearningRecords();
+  const current = records[slug] ?? { progress: 0, completed: false };
   const safeRecord: LearningRecord = {
-    progress: Math.max(0, Math.min(100, record.progress)),
-    completed: record.completed,
-    ...(record.score !== undefined && Number.isFinite(record.score)
-      ? { score: record.score }
-      : {}),
+    ...current,
+    ...updates,
+    progress: Math.max(
+      0,
+      Math.min(100, updates.progress ?? current.progress),
+    ),
   };
+  if (updates.completed === true) {
+    const eligible = canCompleteLesson(slug, safeRecord);
+    safeRecord.completed = eligible;
+    safeRecord.completionVerified = eligible;
+  } else if (updates.completed === false) {
+    safeRecord.completed = false;
+    safeRecord.completionVerified = false;
+  } else if (current.completed) {
+    safeRecord.completed = true;
+    safeRecord.completionVerified = true;
+  }
+
   try {
-    const records = readLearningRecords();
     const updated = { ...records, [slug]: safeRecord };
     volatileLearningRecords = updated;
     window.localStorage.setItem(LEARNING_STORAGE_KEY, JSON.stringify(updated));
@@ -68,6 +132,10 @@ export function writeLearningRecord(slug: string, record: LearningRecord) {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event(LEARNING_PROGRESS_EVENT));
   }
+}
+
+export function completeLearningExercise(slug: string) {
+  writeLearningRecord(slug, { exerciseCompleted: true });
 }
 
 type LessonLink = { href: string; label: string };
@@ -150,17 +218,23 @@ function highlightCode(
 
 export default function ArticleTools({ slug }: { slug: string }) {
   const [progress, setProgress] = useState(0);
-  const [completed, setCompleted] = useState(false);
+  const [record, setRecord] = useState<LearningRecord>({
+    progress: 0,
+    completed: false,
+  });
   const [activeId, setActiveId] = useState("");
   const [toc, setToc] = useState<TocItem[]>([]);
+  const lesson = LEARNING_LESSONS.find((item) => item.slug === slug);
+  const eligible = canCompleteLesson(slug, record);
 
   /* eslint-disable react-hooks/set-state-in-effect -- Hydrate browser-only progress and collect headings from the static article. */
   useEffect(() => {
     const records = readLearningRecords();
     const savedRecord = records[slug];
-    setCompleted(savedRecord?.completed ?? false);
+    setRecord(savedRecord ?? { progress: 0, completed: false });
     setProgress(savedRecord?.progress ?? 0);
     let lastSavedProgress = savedRecord?.progress ?? 0;
+    let lastSavedReadToEnd = savedRecord?.readToEnd ?? false;
 
     const headings = Array.from(
       document.querySelectorAll<HTMLElement>("main article h2"),
@@ -174,23 +248,38 @@ export default function ArticleTools({ slug }: { slug: string }) {
     setActiveId(items[0]?.id ?? "");
 
     const updateProgress = () => {
-      if (window.scrollY === 0) return;
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const current = scrollable > 0 ? Math.round((window.scrollY / scrollable) * 100) : 100;
-      const clamped = Math.max(0, Math.min(100, current));
+      const firstHeading = headings[0];
+      const endMarker = document.querySelector<HTMLElement>(
+        "main article [data-learning-end]",
+      );
+      const start = firstHeading
+        ? firstHeading.getBoundingClientRect().top + window.scrollY
+        : 0;
+      const end = endMarker
+        ? endMarker.getBoundingClientRect().bottom + window.scrollY
+        : document.documentElement.scrollHeight;
+      const span = Math.max(1, end - start);
+      const readPosition = window.scrollY + window.innerHeight - start;
+      const clamped = Math.max(
+        0,
+        Math.min(100, Math.round((readPosition / span) * 100)),
+      );
+      const reachedEnd =
+        lastSavedReadToEnd ||
+        Boolean(
+          endMarker &&
+            window.scrollY > 0 &&
+            window.scrollY + window.innerHeight >= end - 24,
+        );
       setProgress((value) => value === clamped ? value : clamped);
-      if (lastSavedProgress === clamped) return;
+      if (lastSavedProgress === clamped && lastSavedReadToEnd === reachedEnd) return;
       lastSavedProgress = clamped;
-      const currentRecords = readLearningRecords();
-      writeLearningRecord(slug, {
-        progress: clamped,
-        completed: currentRecords[slug]?.completed ?? false,
-        score: currentRecords[slug]?.score,
-      });
+      lastSavedReadToEnd = reachedEnd;
+      writeLearningRecord(slug, { progress: clamped, readToEnd: reachedEnd });
     };
     const refreshRecord = () => {
       const record = readLearningRecords()[slug];
-      setCompleted(record?.completed ?? false);
+      setRecord(record ?? { progress: 0, completed: false });
       setProgress(record?.progress ?? 0);
     };
 
@@ -221,15 +310,10 @@ export default function ArticleTools({ slug }: { slug: string }) {
   /* eslint-enable react-hooks/set-state-in-effect */
 
   function markComplete() {
-    const nextCompleted = !completed;
-    setCompleted(nextCompleted);
-    const existing = readLearningRecords()[slug];
-    writeLearningRecord(slug, {
-      progress: nextCompleted ? 100 : progress,
-      completed: nextCompleted,
-      score: existing?.score,
-    });
-    if (nextCompleted) setProgress(100);
+    const current = readLearningRecords()[slug] ?? record;
+    if (!canCompleteLesson(slug, current) || current.completed) return;
+    writeLearningRecord(slug, { completed: true });
+    setRecord(readLearningRecords()[slug] ?? current);
   }
 
   function resumeReading() {
@@ -288,52 +372,97 @@ export default function ArticleTools({ slug }: { slug: string }) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={progress}
-        className="fixed inset-x-0 top-0 z-[60] h-1 bg-foreground/10"
+        className="fixed inset-x-0 top-0 z-[60] h-0.5 bg-foreground/10"
       >
         <div className="h-full bg-primary transition-[width] duration-150" style={{ width: `${progress}%` }} />
       </div>
 
-      <div className="sticky top-16 z-30 my-5 rounded-xl border border-foreground/10 bg-background/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <details className="group">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm">
-            <span className="min-w-0 truncate font-medium">
-              <span className="text-primary">On this page</span>
-              {activeId && <span className="ml-2 text-foreground/60">{toc.find((item) => item.id === activeId)?.label}</span>}
-            </span>
-            <span className="shrink-0 font-mono text-xs text-foreground/55">{progress}% read · {completed ? "Completed" : "In progress"}</span>
-          </summary>
-          <div className="border-t border-foreground/10 px-4 pb-4 pt-3">
-            <nav aria-label="Table of contents" className="flex max-h-48 flex-wrap gap-2 overflow-y-auto">
-              {toc.map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-                    document.getElementById(item.id)?.scrollIntoView({ behavior, block: "start" });
-                  }}
-                  aria-current={activeId === item.id ? "location" : undefined}
-                  className={`flex min-h-10 items-center rounded-full border px-3 py-1 text-xs transition-colors ${activeId === item.id ? "border-primary/50 bg-primary/10 text-primary" : "border-foreground/10 hover:border-primary/35"}`}
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-            <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-foreground/10 pt-3">
-              <button type="button" onClick={markComplete} aria-pressed={completed} className="min-h-11 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-background transition-opacity hover:opacity-85">
-                {completed ? "Completed · click to reopen" : "Mark as completed"}
-              </button>
-              {progress > 0 && progress < 95 && (
-                <button type="button" onClick={resumeReading} className="min-h-11 text-xs text-primary underline-offset-4 hover:underline">Resume where I left off</button>
+      <details
+        className="my-4 border-y border-foreground/10 text-sm"
+        aria-label={`Learning progress for ${lesson?.title ?? "lesson"}`}
+      >
+        <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
+          <span className="font-medium">Lesson guide</span>
+          <span className="font-mono text-xs text-foreground/60">
+            {progress}% read · {record.completed ? "Completed" : "Not completed"}
+          </span>
+        </summary>
+        <div className="border-t border-foreground/10 py-3">
+          <nav aria-label="Table of contents" className="flex flex-wrap gap-2">
+            {toc.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(event) => {
+                  event.preventDefault();
+                  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+                  document.getElementById(item.id)?.scrollIntoView({ behavior, block: "start" });
+                }}
+                aria-current={activeId === item.id ? "location" : undefined}
+                className={`flex min-h-10 items-center rounded-full border px-3 py-1 text-xs transition-colors ${activeId === item.id ? "border-primary/50 bg-primary/10 text-primary" : "border-foreground/10 hover:border-primary/35"}`}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <div className="mt-3 border-t border-foreground/10 pt-3">
+            <p className="text-xs text-foreground/65">
+              Reading progress and completion are saved in this browser. Completion records engagement, not proof of mastery.
+            </p>
+            <ul className="mt-2 space-y-1 text-xs">
+              <Requirement label="Reach the end of the lesson content" complete={record.readToEnd ?? false} />
+              {lesson?.quizRequired && (
+                <Requirement label="Pass the knowledge check (70% or higher)" complete={record.quizPassed ?? false} />
               )}
-            </div>
+              {lesson?.exerciseRequired && (
+                <Requirement label="Complete the practical activity" complete={record.exerciseCompleted ?? false} />
+              )}
+            </ul>
+            {record.completed ? (
+              <p className="mt-3 text-xs font-medium text-emerald-600" role="status">
+                Lesson completed · an engagement indicator, not verification of understanding.
+              </p>
+            ) : eligible ? (
+              <button
+                type="button"
+                onClick={markComplete}
+                className="mt-3 min-h-11 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-background transition-opacity hover:opacity-85"
+              >
+                Complete lesson
+              </button>
+            ) : (
+              <p className="mt-3 text-xs text-foreground/65" role="status">
+                {completionRequirements(slug, record)}
+              </p>
+            )}
+            {progress > 0 && progress < 95 && (
+              <button type="button" onClick={resumeReading} className="ml-3 mt-3 min-h-11 text-xs text-primary underline-offset-4 hover:underline">
+                Resume reading
+              </button>
+            )}
           </div>
-        </details>
-      </div>
+        </div>
+      </details>
 
     </>
   );
+}
+
+function Requirement({ label, complete }: { label: string; complete: boolean }) {
+  return (
+    <li className={complete ? "text-emerald-600" : "text-foreground/65"}>
+      <span aria-hidden="true">{complete ? "✓" : "○"}</span> {label}
+    </li>
+  );
+}
+
+function completionRequirements(slug: string, record: LearningRecord) {
+  const lesson = LEARNING_LESSONS.find((item) => item.slug === slug);
+  const remaining = [];
+  if (!record.readToEnd) remaining.push("reach the end of the lesson content");
+  if (lesson?.quizRequired && !record.quizPassed) remaining.push("pass the knowledge check with at least 70%");
+  if (lesson?.exerciseRequired && !record.exerciseCompleted) remaining.push("complete the practical activity");
+  return `To complete this lesson, ${remaining.join(" and ")}.`;
 }
 
 export function LessonNavigation({

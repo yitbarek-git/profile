@@ -5,7 +5,6 @@ import Section from "@/components/section";
 import { SITE_URL } from "@/data/site";
 import { BlogByline, WrittenBy } from "@/components/blog-author";
 import ArticleTools, { LessonNavigation } from "@/components/learning/article-tools";
-import LearningOverview from "@/components/learning/learning-overview";
 
 const articleUrl = `${SITE_URL.replace(/\/$/, "")}/blogs/css-history-and-modern-use/`;
 
@@ -53,7 +52,6 @@ export default function CSSHistoryPage() {
             />
           </header>
 
-          <LearningOverview />
           <ArticleTools slug="css-history-and-modern-use" />
 
           <div className="space-y-10 text-base leading-8 text-foreground/85">
@@ -448,7 +446,7 @@ export default function CSSHistoryPage() {
               </div>
             </section>
 
-            <section>
+            <section data-learning-end="">
               <h2 className="mb-4 text-2xl font-semibold">10. Conclusion</h2>
 
               <p>

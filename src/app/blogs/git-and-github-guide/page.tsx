@@ -7,7 +7,6 @@ import { SITE_URL } from "@/data/site";
 import ArticleTools, { LessonNavigation } from "@/components/learning/article-tools";
 import GitWorkflow from "@/components/learning/git-workflow";
 import KnowledgeCheck from "@/components/learning/knowledge-check";
-import LearningOverview from "@/components/learning/learning-overview";
 
 const articleUrl =
   SITE_URL.replace(/\/$/, "") + "/blogs/git-and-github-guide/";
@@ -54,7 +53,6 @@ export default function GitAndGitHubGuidePage() {
             />
           </header>
 
-          <LearningOverview />
           <ArticleTools slug="git-and-github-guide" />
 
           <div className="space-y-10 text-base leading-8 text-foreground/85">
@@ -275,7 +273,7 @@ export default function GitAndGitHubGuidePage() {
               </p>
             </section>
 
-            <section>
+            <section data-learning-end="">
               <h2 className="mb-4 text-2xl font-semibold">10. Conclusion</h2>
               <p>
                 Git helps you track and organize changes; GitHub makes it easier

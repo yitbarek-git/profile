@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { completeLearningExercise } from "./article-tools";
 
 const STARTER = `<article>
   <h2>Learning HTML</h2>
@@ -46,7 +47,15 @@ function Tree({ node, depth = 0 }: { node: TreeNode; depth?: number }) {
 export default function HTMLPlayground() {
   const [source, setSource] = useState(STARTER);
   const outline = useMemo(() => makeTagOutline(source), [source]);
-  const challengeDone = /<a\b/i.test(source) && /href\s*=/i.test(source);
+  const challengeDone =
+    source !== STARTER && /<a\b/i.test(source) && /href\s*=/i.test(source);
+
+  function updateSource(value: string) {
+    setSource(value);
+    if (value !== STARTER && /<a\b/i.test(value) && /href\s*=/i.test(value)) {
+      completeLearningExercise("html-history-and-modern-use");
+    }
+  }
 
   return (
     <section className="my-8 rounded-2xl border border-primary/20 bg-card/50 p-4 shadow-sm sm:p-6" aria-label="Interactive HTML editor">
@@ -62,7 +71,7 @@ export default function HTMLPlayground() {
       <div className="grid gap-4 lg:grid-cols-2">
         <label className="block min-w-0">
           <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-foreground/55">HTML source</span>
-          <textarea value={source} onChange={(event) => setSource(event.target.value)} spellCheck={false} aria-label="Editable HTML source" className="min-h-64 w-full resize-y rounded-xl border border-foreground/10 bg-[#15151a] p-4 font-mono text-sm leading-6 text-violet-100 outline-none focus:border-primary/50" />
+          <textarea value={source} onChange={(event) => updateSource(event.target.value)} spellCheck={false} aria-label="Editable HTML source" className="min-h-64 w-full resize-y rounded-xl border border-foreground/10 bg-[#15151a] p-4 font-mono text-sm leading-6 text-violet-100 outline-none focus:border-primary/50" />
         </label>
         <div className="min-w-0">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-foreground/55">Live browser preview</p>
@@ -78,8 +87,8 @@ export default function HTMLPlayground() {
         </div>
         <div className="self-start rounded-lg border border-primary/15 bg-primary/5 p-3 text-sm sm:max-w-56">
           <p className="font-semibold">Small challenge</p>
-          <p className="mt-1 text-foreground/70">Add an anchor with an <code>href</code> attribute.</p>
-          <p className={`mt-2 text-xs font-medium ${challengeDone ? "text-emerald-600" : "text-foreground/50"}`} role="status">{challengeDone ? "Challenge check: an anchor and href are present." : "Challenge check: still looking for an anchor with href."}</p>
+          <p className="mt-1 text-foreground/70">Edit the markup and keep an anchor with an <code>href</code> attribute.</p>
+          <p className={`mt-2 text-xs font-medium ${challengeDone ? "text-emerald-600" : "text-foreground/50"}`} role="status">{challengeDone ? "Challenge complete: edited markup includes an anchor with href." : "Edit the markup; the example must include an anchor with href."}</p>
         </div>
       </div>
     </section>

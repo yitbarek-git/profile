@@ -6,7 +6,6 @@ import { SITE_URL } from "@/data/site";
 import { BlogByline, WrittenBy } from "@/components/blog-author";
 import ArticleTools, { LessonNavigation } from "@/components/learning/article-tools";
 import KnowledgeCheck from "@/components/learning/knowledge-check";
-import LearningOverview from "@/components/learning/learning-overview";
 import PythonTrace from "@/components/learning/python-trace";
 
 const articleUrl = `${SITE_URL.replace(/\/$/, "")}/blogs/python-beginners-guide/`;
@@ -56,7 +55,6 @@ export default function PythonBeginnersGuidePage() {
             />
           </header>
 
-          <LearningOverview />
           <ArticleTools slug="python-beginners-guide" />
 
           <div className="space-y-10 text-base leading-8 text-foreground/85">
@@ -442,7 +440,7 @@ print("Next year you will be", age + 1)`}
               </p>
             </section>
 
-            <section>
+            <section data-learning-end="">
               <h2 className="mb-4 text-2xl font-semibold">9. Conclusion</h2>
 
               <p>
