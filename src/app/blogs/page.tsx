@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Section from "@/components/section";
 import { SITE_URL } from "@/data/site";
+import LearningOverview from "@/components/learning/learning-overview";
 
 export const metadata: Metadata = {
   title: "Blog(Writing) & Videos",
@@ -121,6 +122,8 @@ export default function BlogsPage() {
             digital skills, and learning as I build software.
           </p>
         </header>
+
+        <LearningOverview />
 
         {/* Posts list */}
         <div className="max-w-3xl space-y-4">

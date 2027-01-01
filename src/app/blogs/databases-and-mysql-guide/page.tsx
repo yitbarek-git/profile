@@ -4,6 +4,10 @@ import SocialActions from "@/components/social-actions";
 import Section from "@/components/section";
 import { BlogByline, WrittenBy } from "@/components/blog-author";
 import { SITE_URL } from "@/data/site";
+import ArticleTools, { LessonNavigation } from "@/components/learning/article-tools";
+import KnowledgeCheck from "@/components/learning/knowledge-check";
+import LearningOverview from "@/components/learning/learning-overview";
+import SqlPlayground from "@/components/learning/sql-playground";
 
 const articleUrl =
   SITE_URL.replace(/\/$/, "") + "/blogs/databases-and-mysql-guide/";
@@ -48,6 +52,9 @@ export default function DatabasesAndMySQLGuidePage() {
               readTime="11 min read"
             />
           </header>
+
+          <LearningOverview />
+          <ArticleTools slug="databases-and-mysql-guide" />
 
           <div className="space-y-10 text-base leading-8 text-foreground/85">
             <section>
@@ -222,6 +229,48 @@ export default function DatabasesAndMySQLGuidePage() {
               </pre>
             </section>
 
+            <SqlPlayground />
+
+            <KnowledgeCheck
+              slug="databases-and-mysql-guide"
+              title="Tables, keys, and queries"
+              questions={[
+                {
+                  prompt: "What does a primary key identify?",
+                  options: [
+                    "A unique row in its table",
+                    "Every table related to the current table",
+                    "The order in which rows are displayed",
+                  ],
+                  answer: 0,
+                  explanation:
+                    "A primary key uniquely identifies a row, such as a book's id in the lesson's example.",
+                },
+                {
+                  prompt: "What does a WHERE clause do in a SELECT query?",
+                  options: [
+                    "Filters which rows are returned",
+                    "Creates a new table",
+                    "Changes the table's primary key",
+                  ],
+                  answer: 0,
+                  explanation:
+                    "WHERE limits results to rows that match its condition.",
+                },
+                {
+                  prompt: "What does the loans table's member_id foreign key do?",
+                  options: [
+                    "References a member row",
+                    "Stores the member's name",
+                    "Sorts all loans by date",
+                  ],
+                  answer: 0,
+                  explanation:
+                    "The foreign key connects each loan to an existing member record.",
+                },
+              ]}
+            />
+
             <section>
               <h2 className="mb-4 text-2xl font-semibold">9. Transactions and Good Habits</h2>
               <p>
@@ -272,6 +321,12 @@ export default function DatabasesAndMySQLGuidePage() {
               </Link>
             </footer>
           </div>
+          <LessonNavigation
+            previous={{
+              href: "/blogs/git-and-github-guide/",
+              label: "Git and GitHub",
+            }}
+          />
         </article>
       </Section>
     </main>

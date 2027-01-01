@@ -18,7 +18,7 @@ export function AboutMe({ id }: { id?: string }) {
             <span aria-hidden="true" className="absolute -right-2 -top-2 h-5 w-5 rounded-full border-4 border-card bg-primary" />
           </div>
           <div className="text-center sm:text-left">
-            <p className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-primary">Developer portfolio</p>
+          
             <h1 className="font-mono text-3xl font-bold tracking-tight sm:text-4xl">Yitbarek.K</h1>
             <p className="mt-3 text-base leading-relaxed text-foreground/75 sm:text-lg">
               💻 Junior Full-stack Developer · Technology & Education Creator

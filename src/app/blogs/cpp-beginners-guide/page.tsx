@@ -4,6 +4,8 @@ import SocialActions from "@/components/social-actions";
 import Section from "@/components/section";
 import { BlogByline, WrittenBy } from "@/components/blog-author";
 import { SITE_URL } from "@/data/site";
+import ArticleTools, { LessonNavigation } from "@/components/learning/article-tools";
+import LearningOverview from "@/components/learning/learning-overview";
 
 const articleUrl =
   SITE_URL.replace(/\/$/, "") + "/blogs/cpp-beginners-guide/";
@@ -64,6 +66,9 @@ export default function CppBeginnersGuidePage() {
               readTime="9 min read"
             />
           </header>
+
+          <LearningOverview />
+          <ArticleTools slug="cpp-beginners-guide" />
 
           <div className="space-y-10 text-base leading-8 text-foreground/85">
             <section>
@@ -261,6 +266,16 @@ export default function CppBeginnersGuidePage() {
               </Link>
             </footer>
           </div>
+          <LessonNavigation
+            previous={{
+              href: "/blogs/python-beginners-guide/",
+              label: "Python",
+            }}
+            next={{
+              href: "/blogs/git-and-github-guide/",
+              label: "Git and GitHub",
+            }}
+          />
         </article>
       </Section>
     </main>

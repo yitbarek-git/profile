@@ -4,6 +4,8 @@ import Link from "next/link";
 import Section from "@/components/section";
 import { SITE_URL } from "@/data/site";
 import { BlogByline, WrittenBy } from "@/components/blog-author";
+import ArticleTools, { LessonNavigation } from "@/components/learning/article-tools";
+import LearningOverview from "@/components/learning/learning-overview";
 
 const articleUrl = `${SITE_URL.replace(/\/$/, "")}/blogs/javascript-history-and-modern-use/`;
 
@@ -51,6 +53,9 @@ export default function JavaScriptHistoryPage() {
               readTime="9 min read"
             />
           </header>
+
+          <LearningOverview />
+          <ArticleTools slug="javascript-history-and-modern-use" />
 
           <div className="space-y-10 text-base leading-8 text-foreground/85">
             <section>
@@ -457,6 +462,16 @@ button.addEventListener("click", () => {
               </Link>
             </footer>
           </div>
+          <LessonNavigation
+            previous={{
+              href: "/blogs/css-history-and-modern-use/",
+              label: "CSS",
+            }}
+            next={{
+              href: "/blogs/python-beginners-guide/",
+              label: "Python",
+            }}
+          />
         </article>
       </Section>
     </main>

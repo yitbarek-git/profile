@@ -4,6 +4,10 @@ import Link from "next/link";
 import Section from "@/components/section";
 import { SITE_URL } from "@/data/site";
 import { BlogByline, WrittenBy } from "@/components/blog-author";
+import ArticleTools, { LessonNavigation } from "@/components/learning/article-tools";
+import HTMLPlayground from "@/components/learning/html-playground";
+import KnowledgeCheck from "@/components/learning/knowledge-check";
+import LearningOverview from "@/components/learning/learning-overview";
 
 const articleUrl = `${SITE_URL.replace(/\/$/, "")}/blogs/html-history-and-modern-use/`;
 
@@ -50,6 +54,9 @@ export default function HTMLHistoryPage() {
               readTime="8 min read"
             />
           </header>
+
+          <LearningOverview />
+          <ArticleTools slug="html-history-and-modern-use" />
 
           <div className="space-y-10 text-base leading-8 text-foreground/85">
             <section>
@@ -184,6 +191,37 @@ export default function HTMLHistoryPage() {
                 maintainability, accessibility, and search visibility.
               </p>
             </section>
+
+            <HTMLPlayground />
+
+            <KnowledgeCheck
+              slug="html-history-and-modern-use"
+              title="HTML structure and semantics"
+              questions={[
+                {
+                  prompt: "What does HTML primarily describe?",
+                  options: [
+                    "The structure and meaning of page content",
+                    "The visual styling of a page",
+                    "The programming logic of a page",
+                  ],
+                  answer: 0,
+                  explanation:
+                    "HTML marks up content and its structure; CSS controls presentation and JavaScript adds behavior.",
+                },
+                {
+                  prompt: "Why are semantic elements such as <nav> useful?",
+                  options: [
+                    "They communicate the purpose of content to browsers and assistive technology",
+                    "They automatically add colors and layout",
+                    "They replace the need for accessible page structure",
+                  ],
+                  answer: 0,
+                  explanation:
+                    "Meaningful elements make page regions easier for browsers, search engines, and assistive technologies to understand.",
+                },
+              ]}
+            />
 
             <section>
               <h2 className="mb-4 text-2xl font-semibold">
@@ -450,6 +488,12 @@ export default function HTMLHistoryPage() {
               </Link>
             </footer>
           </div>
+          <LessonNavigation
+            next={{
+              href: "/blogs/css-history-and-modern-use/",
+              label: "CSS",
+            }}
+          />
         </article>
       </Section>
     </main>

@@ -4,6 +4,10 @@ import Link from "next/link";
 import Section from "@/components/section";
 import { SITE_URL } from "@/data/site";
 import { BlogByline, WrittenBy } from "@/components/blog-author";
+import ArticleTools, { LessonNavigation } from "@/components/learning/article-tools";
+import KnowledgeCheck from "@/components/learning/knowledge-check";
+import LearningOverview from "@/components/learning/learning-overview";
+import PythonTrace from "@/components/learning/python-trace";
 
 const articleUrl = `${SITE_URL.replace(/\/$/, "")}/blogs/python-beginners-guide/`;
 
@@ -51,6 +55,9 @@ export default function PythonBeginnersGuidePage() {
               readTime="8 min read"
             />
           </header>
+
+          <LearningOverview />
+          <ArticleTools slug="python-beginners-guide" />
 
           <div className="space-y-10 text-base leading-8 text-foreground/85">
             <section>
@@ -208,6 +215,40 @@ print("Next year you will be", age + 1)`}
                 Python code.
               </p>
             </section>
+
+            <PythonTrace />
+
+            <KnowledgeCheck
+              slug="python-beginners-guide"
+              title="Variables, loops, and indentation"
+              questions={[
+                {
+                  prompt: 'What kind of value does name = "Yitbarek" store?',
+                  options: ["Text (a string)", "A Boolean value", "A list"],
+                  answer: 0,
+                  explanation:
+                    "Text surrounded by quotes is a string, which the lesson uses for the name variable.",
+                },
+                {
+                  prompt: "What values does range(1, 4) provide in the trace?",
+                  options: ["1, 2, and 3", "1, 2, 3, and 4", "0, 1, 2, and 3"],
+                  answer: 0,
+                  explanation:
+                    "The stop value is excluded, so range(1, 4) ends at 3.",
+                },
+                {
+                  prompt: "How does Python mark the body of a loop?",
+                  options: [
+                    "With indentation",
+                    "With curly braces",
+                    "With a closing keyword",
+                  ],
+                  answer: 0,
+                  explanation:
+                    "Indentation represents code structure in Python and is required for the loop body.",
+                },
+              ]}
+            />
 
             <section>
               <h2 className="mb-4 text-2xl font-semibold">
@@ -443,6 +484,16 @@ print("Next year you will be", age + 1)`}
               </Link>
             </footer>
           </div>
+          <LessonNavigation
+            previous={{
+              href: "/blogs/javascript-history-and-modern-use/",
+              label: "JavaScript",
+            }}
+            next={{
+              href: "/blogs/cpp-beginners-guide/",
+              label: "C++",
+            }}
+          />
         </article>
       </Section>
     </main>

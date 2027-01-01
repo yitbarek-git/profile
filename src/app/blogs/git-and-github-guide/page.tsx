@@ -4,6 +4,10 @@ import SocialActions from "@/components/social-actions";
 import Section from "@/components/section";
 import { BlogByline, WrittenBy } from "@/components/blog-author";
 import { SITE_URL } from "@/data/site";
+import ArticleTools, { LessonNavigation } from "@/components/learning/article-tools";
+import GitWorkflow from "@/components/learning/git-workflow";
+import KnowledgeCheck from "@/components/learning/knowledge-check";
+import LearningOverview from "@/components/learning/learning-overview";
 
 const articleUrl =
   SITE_URL.replace(/\/$/, "") + "/blogs/git-and-github-guide/";
@@ -49,6 +53,9 @@ export default function GitAndGitHubGuidePage() {
               readTime="9 min read"
             />
           </header>
+
+          <LearningOverview />
+          <ArticleTools slug="git-and-github-guide" />
 
           <div className="space-y-10 text-base leading-8 text-foreground/85">
             <section>
@@ -108,6 +115,37 @@ export default function GitAndGitHubGuidePage() {
                 untracked or modified.
               </p>
             </section>
+
+            <GitWorkflow />
+
+            <KnowledgeCheck
+              slug="git-and-github-guide"
+              title="Git workflow basics"
+              questions={[
+                {
+                  prompt: "Where does Git record commits before they are pushed?",
+                  options: [
+                    "In the local repository history",
+                    "Only on GitHub",
+                    "In the staging area",
+                  ],
+                  answer: 0,
+                  explanation:
+                    "Git records a commit locally; pushing publishes commits to a configured remote such as GitHub.",
+                },
+                {
+                  prompt: "What does staging a file do?",
+                  options: [
+                    "Selects its changes for the next commit",
+                    "Immediately uploads its changes to GitHub",
+                    "Deletes its previous versions",
+                  ],
+                  answer: 0,
+                  explanation:
+                    "The staging area lets you choose which changes will be included in your next local commit.",
+                },
+              ]}
+            />
 
             <section>
               <h2 className="mb-4 text-2xl font-semibold">
@@ -267,6 +305,16 @@ export default function GitAndGitHubGuidePage() {
               </Link>
             </footer>
           </div>
+          <LessonNavigation
+            previous={{
+              href: "/blogs/cpp-beginners-guide/",
+              label: "C++",
+            }}
+            next={{
+              href: "/blogs/databases-and-mysql-guide/",
+              label: "Databases and MySQL",
+            }}
+          />
         </article>
       </Section>
     </main>
