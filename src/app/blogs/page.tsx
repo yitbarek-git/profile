@@ -82,6 +82,16 @@ const posts = [
     tag: "Git · GitHub",
   },
   {
+    slug: "databases-and-mysql-guide",
+    title: "Databases and MySQL: A Practical Beginner's Guide",
+    description:
+      "Understand what databases do, compare common database types, and learn relational database basics through practical MySQL examples.",
+    date: "Jan 1, 2027",
+    dateTime: "2027-01-01",
+    readTime: "11 min read",
+    tag: "Databases · MySQL",
+  },
+  {
     slug: "use-ai-dont-get-used-by-ai",
     title: "Use AI, Don’t Get Used by AI",
     description:

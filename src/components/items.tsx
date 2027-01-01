@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import RollingLink from "./rolling-link";
 import { useSound } from "./hooks/use-sound";
@@ -18,6 +19,8 @@ export type Item = {
   links?: ItemLink[];
   onClick?: () => void;
   target?: "_blank" | "_self";
+  image?: string;
+  imageAlt?: string;
 };
 
 type ItemsProps = {
@@ -34,6 +37,8 @@ function ListItem({
   links,
   onClick,
   target = "_blank",
+  image,
+  imageAlt,
 }: ListItemProps) {
   const { play } = useSound();
 
@@ -42,9 +47,22 @@ function ListItem({
 
   const body = (
     <div className="group flex w-full flex-col justify-between gap-4 rounded border border-transparent px-4 py-4 transition-all duration-300 hover:border-white/25 hover:bg-card sm:flex-row sm:px-5">
-      <h2 className="flex-1 font-mono text-base font-bold transition-colors group-hover:text-primary sm:text-lg">
-        {name}
-      </h2>
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        {image && (
+          <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-foreground/10 bg-foreground/5 sm:h-[4.5rem] sm:w-28">
+            <Image
+              src={image}
+              alt={imageAlt ?? ""}
+              fill
+              sizes="(max-width: 640px) 96px, 112px"
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          </div>
+        )}
+        <h2 className="min-w-0 flex-1 font-mono text-base font-bold transition-colors group-hover:text-primary sm:text-lg">
+          {name}
+        </h2>
+      </div>
       <div className="flex-1">
         <p className="text-base">{description}</p>
         {!!links?.length && (

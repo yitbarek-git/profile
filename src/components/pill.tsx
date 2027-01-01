@@ -14,6 +14,12 @@ const TECH_ICON_NAMES: Record<string, IconName> = {
   MySQL: "mysql",
   Git: "git",
   GitHub: "github",
+  HTML: "html5",
+  CSS: "css3",
+  "Tailwind CSS": "tailwindcss",
+  SQLite: "sqlite",
+  "VS Code": "vscode",
+  Figma: "figma",
 };
 
 type PillProps = {
@@ -26,11 +32,11 @@ export default function Pill({ name }: PillProps) {
   return (
     <motion.span
       whileHover={{
-        scale: 1.2,
+        scale: 1.04,
         backgroundColor: "var(--primary)",
         color: "var(--background)",
       }}
-      className="inline-flex cursor-default items-center gap-1.5 rounded-full border border-primary/40 px-2.5 py-1 text-xs text-primary"
+      className="inline-flex cursor-default items-center gap-2 rounded-full border border-primary/25 bg-background/70 px-3 py-1.5 text-xs font-medium text-foreground/80 shadow-sm transition-colors hover:border-primary"
     >
       {iconName && (
         <StackIcon name={iconName} className="h-4 w-4" aria-hidden="true" />

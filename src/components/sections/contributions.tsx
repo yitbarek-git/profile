@@ -19,15 +19,15 @@ export default function Contributions() {
         title="View my GitHub profile"
         onMouseEnter={() => play("hover")}
         onClick={() => play("click")}
-        className="block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
+        className="group block rounded-2xl border border-foreground/10 bg-card/60 p-3 shadow-sm transition-all duration-200 hover:border-primary/35 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 sm:p-5"
       >
-        <div className="relative aspect-[3/1] w-full">
+        <div className="relative aspect-[3/1] w-full overflow-hidden rounded-xl bg-background/70 px-2 py-3 sm:px-4">
           <Image
             src={`https://ghchart.rshah.org/green/${GITHUB_USERNAME}`}
             alt={`GitHub contribution activity for ${GITHUB_USERNAME}`}
             fill
             sizes="100vw"
-            className="object-contain"
+            className="object-contain transition-transform duration-300 group-hover:scale-[1.015]"
           />
         </div>
       </Link>

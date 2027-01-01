@@ -32,6 +32,7 @@ export default function ProjectsPage() {
           items={PROJECTS.slice(1)
             .map((project) => ({
               ...project,
+              image: publicAsset(project.image),
               id: project.name,
               target: "_blank" as const,
               onClick: undefined,
